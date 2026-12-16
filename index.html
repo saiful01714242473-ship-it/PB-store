@@ -653,14 +653,15 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // Ponno BD Firebase Config (নিচের মানগুলো আপনার Ponno BD প্রজেক্টের তথ্য অনুযায়ী পরিবর্তন করে নিতে পারবেন)
+    // Ponno BD Firebase Config
     const firebaseConfig = {
-      apiKey: "YOUR_PONNOBD_API_KEY",
-      authDomain: "YOUR_PONNOBD_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PONNOBD_PROJECT_ID",
-      storageBucket: "YOUR_PONNOBD_PROJECT.firebasestorage.app",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyAAIi6j8-jZI450TrCDSIKH63s_tt86jHE",
+      authDomain: "ponno-bd-cebca.firebaseapp.com",
+      projectId: "ponno-bd-cebca",
+      storageBucket: "ponno-bd-cebca.firebasestorage.app",
+      messagingSenderId: "634169956736",
+      appId: "1:634169956736:web:625722c8fa7604da990965",
+      measurementId: "G-41CLM8CSBQ"
     };
 
     firebase.initializeApp(firebaseConfig);
@@ -717,7 +718,7 @@
       try {
         await auth.signInWithEmailAndPassword($('adminEmail').value.trim(), $('adminPass').value);
       } catch (err) {
-        $('loginErr').textContent = 'ইমেইল বা পাসওয়ার্ড ভুল হয়েছে (অথবা Firebase Config বসানো হয়নি)!';
+        $('loginErr').textContent = 'ইমেইল বা পাসওয়ার্ড ভুল হয়েছে!';
       } finally {
         $('loginBtn').disabled = false;
         $('loginBtn').textContent = 'লগইন করুন';
@@ -862,7 +863,8 @@
         <div class="inv-row"><span>মোবাইল:</span><b>${esc(o.phone)}</b></div>
         <div class="inv-row"><span>ঠিকানা:</span><span>${esc(o.address)}</span></div>
         <div class="inv-row"><span>পেমেন্ট পদ্ধতি:</span><span>${esc(o.pay)} ${o.trx ? '('+esc(o.trx)+')' : ''}</span></div>
-        <div class="inv-items"><b>পণ্যের তালিকা:</b>\n${esc(o.items)}</div>
+        <div class="inv-items"><b>পণ্যের তালিকা:</b>
+${esc(o.items)}</div>
         <div class="inv-row"><span>সাবটোটাল:</span><span>৳${o.sub || 0}</span></div>
         <div class="inv-row"><span>ডেলিভারি চার্জ:</span><span>৳${o.fee || 0}</span></div>
         <div class="inv-row" style="font-size:18px;border-top:1px solid var(--line);padding-top:8px;">
@@ -879,11 +881,13 @@
     function closeInv() { $('invModal').classList.remove('open'); }
 
     function exportCSV() {
-      let csv = '\uFEFFOrder ID,Name,Phone,Address,Items,Total,Payment,TrxID,Status\n';
+      let csv = '﻿Order ID,Name,Phone,Address,Items,Total,Payment,TrxID,Status
+';
       allOrders.forEach(o => {
         const row = [o.orderId, o.name, o.phone, o.address, o.items, o.total, o.pay, o.trx, o.status]
           .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
-        csv += row + '\n';
+        csv += row + '
+';
       });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
@@ -891,7 +895,7 @@
       a.click();
     }
 
-    // IMAGE COMPRESS
+    // IMAGE COMPRESS (Direct Base64 WebP - No Firebase Storage Billing Needed)
     function handleImgUpload(input, targetInputId, previewId) {
       const file = input.files[0];
       if (!file) return;
